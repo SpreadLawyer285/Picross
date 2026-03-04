@@ -18,8 +18,13 @@
                 <ComboBoxItem Content="5"/>
                 <ComboBoxItem Content="10"/>
                 <ComboBoxItem Content="15"/>
+                <ComboBoxItem Content="20"/>
             </ComboBox>
+            <Button Content="Save" Padding="10,5" Click="SaveButton_Click" Margin="5"/>
+            <Button Content="Load" Padding="10,5" Click="LoadButton_Click" Margin="5"/>
             <Button x:Name="NewGameButton" Content="New Game" Padding="10,5" Click="NewGameButton_Click" Margin="5"/>
+            <Button Content="Hint" Padding="10,5" Click="HintButton_Click" Margin="5"/>
+            <CheckBox x:Name="EditorModeCheck" Content="Editor Mode" VerticalAlignment="Center" Margin="10,0,0,0"/>
             <Label Content="Time:" VerticalAlignment="Center" Margin="10,0,0,0"/>
             <Label x:Name="TimeLabel" Content="00:00" FontWeight="Bold" VerticalAlignment="Center"/>
         </StackPanel>

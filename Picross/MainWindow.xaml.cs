@@ -14,6 +14,7 @@ namespace Picross
         private GameBoard _gameBoard;
         private DispatcherTimer _timer;
         private TimeSpan _elapsedTime;
+        private bool _isHintMode = false;
 
         public MainWindow()
         {
@@ -116,11 +117,32 @@ namespace Picross
 
         private void Cell_Click(object sender, RoutedEventArgs e)
         {
+            
             var button = sender as Button;
             var pos = (Tuple<int, int>)button.Tag;
             int row = pos.Item1;
             int col = pos.Item2;
 
+            if (_isHintMode)
+            {
+                int size = _gameBoard.Size;
+
+                SolveRow(row);
+
+                _isHintMode = false;
+                return;
+            }
+
+            if (EditorModeCheck.IsChecked == true)
+            {
+                // Editor módban csak toggle fekete/fehér
+                _gameBoard.Solution[row, col] = !_gameBoard.Solution[row, col];
+                _gameBoard.CalculateHints(); // Hint frissítés
+                DrawBoard();
+                return;
+            }
+
+            // Játék módban a meglévő logika
             CellState newState;
 
             if (_gameBoard.PlayerBoard[row, col] == CellState.Filled)
@@ -153,6 +175,16 @@ namespace Picross
             int row = pos.Item1;
             int col = pos.Item2;
 
+            if (EditorModeCheck.IsChecked == true)
+            {
+                // Editor módban X csak toggle a Solution-on
+                _gameBoard.Solution[row, col] = !_gameBoard.Solution[row, col];
+                _gameBoard.CalculateHints();
+                DrawBoard();
+                return;
+            }
+
+            // Játék módban a meglévő logika
             CellState newState;
 
             if (_gameBoard.PlayerBoard[row, col] == CellState.Marked)
@@ -193,6 +225,56 @@ namespace Picross
         private void NewGameButton_Click(object sender, RoutedEventArgs e)
         {
             StartNewGame();
+        }
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog();
+            dialog.Filter = "Picross file (*.pic)|*.pic";
+
+            if (dialog.ShowDialog() == true)
+            {
+                _gameBoard.SaveToFile(dialog.FileName);
+            }
+        }
+        private void LoadButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog();
+            dialog.Filter = "Picross file (*.pic)|*.pic";
+
+            if (dialog.ShowDialog() == true)
+            {
+                _gameBoard = GameBoard.LoadFromFile(dialog.FileName);
+                DrawBoard();
+            }
+        }
+        private void HintButton_Click(object sender, RoutedEventArgs e)
+        {
+            _isHintMode = true;
+            MessageBox.Show("Click on a row or column to apply hint.");
+        }
+        private void SolveRow(int row)
+        {
+            for (int col = 0; col < _gameBoard.Size; col++)
+            {
+                if (_gameBoard.Solution[row, col])
+                    _gameBoard.PlayerBoard[row, col] = CellState.Filled;
+                else
+                    _gameBoard.PlayerBoard[row, col] = CellState.Empty;
+            }
+
+            DrawBoard();
+        }
+        private void SolveColumn(int col)
+        {
+            for (int row = 0; row < _gameBoard.Size; row++)
+            {
+                if (_gameBoard.Solution[row, col])
+                    _gameBoard.PlayerBoard[row, col] = CellState.Filled;
+                else
+                    _gameBoard.PlayerBoard[row, col] = CellState.Empty;
+            }
+
+            DrawBoard();
         }
     }
 }

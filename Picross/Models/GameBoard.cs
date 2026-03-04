@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace Picross.Models
 {
@@ -44,7 +45,7 @@ namespace Picross.Models
             }
         }
 
-        private void CalculateHints()
+        public void CalculateHints()
         {
             RowHints = new List<int>[Size];
             ColHints = new List<int>[Size];
@@ -122,6 +123,40 @@ namespace Picross.Models
                 return Solution[row, col];
 
             return true;
+        }
+        public void SaveToFile(string path)
+        {
+            using (StreamWriter writer = new StreamWriter(path))
+            {
+                writer.WriteLine(Size);
+
+                for (int row = 0; row < Size; row++)
+                {
+                    for (int col = 0; col < Size; col++)
+                    {
+                        writer.Write(Solution[row, col] ? "1" : "0");
+                    }
+                    writer.WriteLine();
+                }
+            }
+        }
+        public static GameBoard LoadFromFile(string path)
+        {
+            string[] lines = File.ReadAllLines(path);
+            int size = int.Parse(lines[0]);
+
+            GameBoard board = new GameBoard(size);
+
+            for (int row = 0; row < size; row++)
+            {
+                for (int col = 0; col < size; col++)
+                {
+                    board.Solution[row, col] = lines[row + 1][col] == '1';
+                }
+            }
+
+            board.CalculateHints();
+            return board;
         }
     }
 }
